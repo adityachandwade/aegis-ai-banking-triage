@@ -5,7 +5,7 @@ Streamlit Dashboard (Enhanced Version)
 Run with:
     streamlit run streamlit_app.py
 """
-
+import os
 import json
 from datetime import datetime
 
@@ -60,7 +60,7 @@ TOOL_ICONS = {
     "generate_acknowledgement": "✉️",
 }
 
-DEFAULT_API_URL = "http://127.0.0.1:8000"
+DEFAULT_API_URL = os.getenv("AEGIS_API_URL", "http://127.0.0.1:8000")
 
 # =========================================================
 # CUSTOM CSS
@@ -697,7 +697,7 @@ if analyze_clicked:
             response = requests.post(
                 f"{st.session_state.api_url}/triage",
                 json=payload,
-                timeout=60,
+                timeout=180,
             )
 
         if response.status_code != 200:
