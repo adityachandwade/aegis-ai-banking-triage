@@ -14,6 +14,8 @@ import plotly.express as px
 import plotly.graph_objects as go
 import requests
 import streamlit as st
+from ui_theme import apply_theme, show_resolution, show_summary
+from review import show_review
 
 # =========================================================
 # PAGE CONFIG
@@ -406,6 +408,7 @@ section[data-testid="stSidebar"] hr {
 # =========================================================
 # SESSION STATE
 # =========================================================
+apply_theme()
 
 if "history" not in st.session_state:
     st.session_state.history = []  # list of dicts: {timestamp, complaint, data}
@@ -771,19 +774,9 @@ if st.session_state.last_result:
     # OVERVIEW TAB
     # -----------------------------------------------------
     with tab_overview:
-        st.markdown('<div class="section-title">📌 Triage Summary</div>', unsafe_allow_html=True)
-
-        top_left, top_right = st.columns([1, 2])
-        with top_left:
-            priority_badge(priority)
-
-        c1, c2, c3, c4 = st.columns(4)
-        metric_card("Category", category, c1, icon=cat_icon)
-        metric_card("Priority", PRIORITY_COLORS.get(priority, {}).get("label", priority), c2,
-                     icon=PRIORITY_COLORS.get(priority, {}).get("dot", ""))
-        metric_card("Tool Selected", (next_tool or "—").replace("_", " ").title(), c3,
-                     icon=TOOL_ICONS.get(next_tool, "🔧"))
-        metric_card("Analyzed At", datetime.now().strftime("%H:%M:%S"), c4, icon="⏱️")
+        show_summary(category, priority, next_tool)
+        show_resolution(data)
+        show_review(data)
 
         st.write("")
         st.markdown('<div class="section-title">🔗 Decision Pipeline</div>', unsafe_allow_html=True)
@@ -791,7 +784,8 @@ if st.session_state.last_result:
 
         st.write("")
         st.markdown('<div class="section-title">📧 Customer Acknowledgement</div>', unsafe_allow_html=True)
-        st.code(data.get("acknowledgement", "No acknowledgement generated."), language="text")
+        acknowledgement = (data.get("tool_output") or {}).get("acknowledgement")
+        st.code(acknowledgement or "No acknowledgement was needed for this ticket.", language="text")
 
     # -----------------------------------------------------
     # REASONING TAB
@@ -815,11 +809,10 @@ if st.session_state.last_result:
     # TRANSACTION + SIMILAR CASES TAB
     # -----------------------------------------------------
     with tab_data:
-        st.markdown('<div class="section-title">💳 Transaction Details</div>', unsafe_allow_html=True)
-
         tool_output = data.get("tool_output")
-        if tool_output:
-            if tool_output.get("found"):
+        if next_tool == "transaction_lookup":
+            st.markdown('<div class="section-title">💳 Transaction Details</div>', unsafe_allow_html=True)
+            if (tool_output or {}).get("found"):
                 txn = tool_output["transaction"]
 
                 a, b, c = st.columns(3)
@@ -831,14 +824,11 @@ if st.session_state.last_result:
                 st.dataframe(pd.DataFrame([txn]), use_container_width=True, hide_index=True)
             else:
                 st.warning("Transaction not found for the provided ID.")
-        else:
-            st.info("No transaction lookup was executed for this complaint.")
 
-        st.divider()
+            st.divider()
 
         st.markdown('<div class="section-title">📚 Similar Historical Complaints</div>', unsafe_allow_html=True)
-
-        similar_cases = data.get("similar_cases", [])
+        similar_cases = data.get("similar_cases") or (tool_output or {}).get("result", [])
         if similar_cases:
             df_sim = pd.DataFrame(similar_cases)
 
@@ -875,7 +865,11 @@ if st.session_state.last_result:
     # -----------------------------------------------------
     with tab_trace:
         st.markdown('<div class="section-title">🧭 Agent Reasoning Trace</div>', unsafe_allow_html=True)
-        trace = data.get("reasoning_trace") or []
+        agent_events = data.get("reasoning_trace") or []
+        trace = [
+            f"{event.get('event', 'event').replace('_', ' ').title()}: {event.get('detail', '')}"
+            for event in agent_events
+        ] + decision.get("audit_trace", [])
         if trace:
             reasoning_trace_timeline(trace)
         else:
@@ -908,26 +902,8 @@ if st.session_state.last_result:
         else:
             st.info("Analyze at least two complaints in this session to unlock analytics.")
 
-    st.divider()
-
-    # -----------------------------------------------------
-    # DOWNLOAD REPORT
-    # -----------------------------------------------------
-    dl_col1, dl_col2 = st.columns([1, 3])
-    with dl_col1:
-        report = {
-            "generated_at": datetime.now().isoformat(),
-            "customer_name": customer_name,
-            "complaint": complaint,
-            "result": data,
-        }
-        st.download_button(
-            label="📥 Download Report (JSON)",
-            data=json.dumps(report, indent=2),
-            file_name=f"aegis_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
-            mime="application/json",
-            use_container_width=True,
-        )
+    
+  
 
 else:
     st.info("👆 Enter a complaint above and click **Analyze Complaint** to get started.")
@@ -936,13 +912,5 @@ else:
 # FOOTER
 # =========================================================
 
-st.divider()
-st.markdown(
-    """
-    <div class="footer">
-        <b>AEGIS AI Banking Triage Agent</b><br>
-        Built using FastAPI • Gemini AI • Streamlit • Scikit-learn • Plotly
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+
+

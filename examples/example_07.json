@@ -3,9 +3,41 @@
     "customer_name": "Neha",
     "complaint": "My account balance is incorrect."
   },
-  "expected_output": {
-    "category": "ACCOUNT",
-    "priority": "P2",
-    "next_tool": "similar_complaint_search"
+  "agent_output": {
+    "decision": {
+      "category": "ACCOUNT",
+      "priority": "P1",
+      "next_tool": "transaction_lookup",
+      "reasoning": "Customer's account balance is reported as incorrect, requiring a review of account transactions to identify the discrepancy.",
+      "why": "To investigate the reported incorrect account balance by reviewing the customer's recent transaction history and activity."
+    },
+    "tool_output": null,
+    "similar_cases": [
+      {
+        "id": 8,
+        "category": "ACCOUNT",
+        "priority": "P2",
+        "complaint": "Account balance not updated.",
+        "resolution": "Balance refreshed after server synchronization.",
+        "similarity": 0.387
+      },
+      {
+        "id": 10,
+        "category": "NET BANKING",
+        "priority": "P2",
+        "complaint": "Unable to transfer funds using net banking.",
+        "resolution": "Service restored after maintenance.",
+        "similarity": 0.0
+      },
+      {
+        "id": 9,
+        "category": "CARD",
+        "priority": "P1",
+        "complaint": "Credit card charged twice for one purchase.",
+        "resolution": "Duplicate transaction reversed.",
+        "similarity": 0.0
+      }
+    ],
+    "acknowledgement": "\nDear Neha,\n\nWe have successfully received your complaint.\n\nOur support team has started reviewing the issue.\n\nYou will receive an update shortly.\n\nRegards,\nAEGIS Support\n"
   }
 }

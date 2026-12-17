@@ -4,9 +4,51 @@
     "complaint": "Money deducted but receiver did not receive payment.",
     "transaction_id": "TXN1002"
   },
-  "expected_output": {
-    "category": "UPI",
-    "priority": "P1",
-    "next_tool": "transaction_lookup"
+  "agent_output": {
+    "decision": {
+      "category": "UPI",
+      "priority": "P1",
+      "next_tool": "transaction_lookup",
+      "reasoning": "Funds deducted from sender's account, but recipient has not received the payment.",
+      "why": "This is a transaction-related issue where funds are in limbo. A transaction lookup is crucial to determine the status of the payment (e.g., pending, failed, credited to an intermediate account) and initiate resolution."
+    },
+    "tool_output": {
+      "found": true,
+      "transaction": {
+        "transaction_id": "TXN1002",
+        "customer_id": "CUST002",
+        "amount": 1500,
+        "status": "FAILED",
+        "payment_mode": "UPI",
+        "date": "2026-07-02"
+      }
+    },
+    "similar_cases": [
+      {
+        "id": 1,
+        "category": "UPI",
+        "priority": "P1",
+        "complaint": "Money deducted but receiver did not receive payment.",
+        "resolution": "Transaction failed. Refund initiated within 24 hours.",
+        "similarity": 1.0
+      },
+      {
+        "id": 4,
+        "category": "LOAN",
+        "priority": "P1",
+        "complaint": "Loan EMI deducted twice.",
+        "resolution": "Extra EMI refunded.",
+        "similarity": 0.133
+      },
+      {
+        "id": 8,
+        "category": "ACCOUNT",
+        "priority": "P2",
+        "complaint": "Account balance not updated.",
+        "resolution": "Balance refreshed after server synchronization.",
+        "similarity": 0.127
+      }
+    ],
+    "acknowledgement": "\nDear Aditya,\n\nWe have successfully received your complaint.\n\nOur support team has started reviewing the issue.\n\nYou will receive an update shortly.\n\nRegards,\nAEGIS Support\n"
   }
 }

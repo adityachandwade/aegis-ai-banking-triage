@@ -3,9 +3,41 @@
     "customer_name": "Amit",
     "complaint": "Debit card declined despite sufficient balance."
   },
-  "expected_output": {
-    "category": "CARD",
-    "priority": "P2",
-    "next_tool": "similar_complaint_search"
+  "agent_output": {
+    "decision": {
+      "category": "CARD",
+      "priority": "P1",
+      "next_tool": "transaction_lookup",
+      "reasoning": "Customer reported their debit card was declined despite having sufficient balance in their account.",
+      "why": "The primary step to address a card decline issue is to look up the specific transaction where the card was declined to identify the reason for the failure (e.g., incorrect PIN, network issue, merchant error, bank block)."
+    },
+    "tool_output": null,
+    "similar_cases": [
+      {
+        "id": 2,
+        "category": "CARD",
+        "priority": "P2",
+        "complaint": "Debit card declined at ATM.",
+        "resolution": "Card reactivated after verification.",
+        "similarity": 0.463
+      },
+      {
+        "id": 8,
+        "category": "ACCOUNT",
+        "priority": "P2",
+        "complaint": "Account balance not updated.",
+        "resolution": "Balance refreshed after server synchronization.",
+        "similarity": 0.18
+      },
+      {
+        "id": 9,
+        "category": "CARD",
+        "priority": "P1",
+        "complaint": "Credit card charged twice for one purchase.",
+        "resolution": "Duplicate transaction reversed.",
+        "similarity": 0.106
+      }
+    ],
+    "acknowledgement": "\nDear Amit,\n\nWe have successfully received your complaint.\n\nOur support team has started reviewing the issue.\n\nYou will receive an update shortly.\n\nRegards,\nAEGIS Support\n"
   }
 }

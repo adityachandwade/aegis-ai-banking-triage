@@ -1,14 +1,9 @@
-def generate_acknowledgement(customer_name="Customer"):
-    
-    return f"""
-Dear {customer_name},
-
-We have successfully received your complaint.
-
-Our support team has started reviewing the issue.
-
-You will receive an update shortly.
-
-Regards,
-AEGIS Support
-"""
+def generate_acknowledgement(customer_name: str, category: str, priority: str) -> dict:
+    """Create the acknowledgement text selected by the agent."""
+    urgency = "immediately" if priority == "P0" else "as soon as possible"
+    return {
+        "acknowledgement": (
+            f"Dear {customer_name},\n\nWe have received your {category} ticket. "
+            f"Our support team will review it {urgency}.\n\nRegards,\nAEGIS Support"
+        )
+    }

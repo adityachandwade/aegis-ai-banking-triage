@@ -3,9 +3,41 @@
     "customer_name": "Sneha",
     "complaint": "Refund has not been credited."
   },
-  "expected_output": {
-    "category": "REFUND",
-    "priority": "P2",
-    "next_tool": "similar_complaint_search"
+  "agent_output": {
+    "decision": {
+      "category": "ACCOUNT",
+      "priority": "P1",
+      "next_tool": "transaction_lookup",
+      "reasoning": "Customer is awaiting a refund that has not been credited to their account.",
+      "why": "The complaint indicates missing funds that were expected as a credit to the customer's account. Looking up transaction details is crucial to investigate."
+    },
+    "tool_output": null,
+    "similar_cases": [
+      {
+        "id": 8,
+        "category": "ACCOUNT",
+        "priority": "P2",
+        "complaint": "Account balance not updated.",
+        "resolution": "Balance refreshed after server synchronization.",
+        "similarity": 0.14
+      },
+      {
+        "id": 1,
+        "category": "UPI",
+        "priority": "P1",
+        "complaint": "Money deducted but receiver did not receive payment.",
+        "resolution": "Transaction failed. Refund initiated within 24 hours.",
+        "similarity": 0.098
+      },
+      {
+        "id": 9,
+        "category": "CARD",
+        "priority": "P1",
+        "complaint": "Credit card charged twice for one purchase.",
+        "resolution": "Duplicate transaction reversed.",
+        "similarity": 0.0
+      }
+    ],
+    "acknowledgement": "\nDear Sneha,\n\nWe have successfully received your complaint.\n\nOur support team has started reviewing the issue.\n\nYou will receive an update shortly.\n\nRegards,\nAEGIS Support\n"
   }
 }

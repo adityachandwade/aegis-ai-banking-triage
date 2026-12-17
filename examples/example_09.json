@@ -3,9 +3,41 @@
     "customer_name": "Anjali",
     "complaint": "Loan repayment is not reflected."
   },
-  "expected_output": {
-    "category": "LOAN",
-    "priority": "P2",
-    "next_tool": "similar_complaint_search"
+  "agent_output": {
+    "decision": {
+      "category": "LOAN",
+      "priority": "P1",
+      "next_tool": "transaction_lookup",
+      "reasoning": "Loan repayment made by the customer is not showing as reflected in their loan account.",
+      "why": "The system needs to verify the status of the repayment transaction and its application to the loan."
+    },
+    "tool_output": null,
+    "similar_cases": [
+      {
+        "id": 4,
+        "category": "LOAN",
+        "priority": "P1",
+        "complaint": "Loan EMI deducted twice.",
+        "resolution": "Extra EMI refunded.",
+        "similarity": 0.197
+      },
+      {
+        "id": 8,
+        "category": "ACCOUNT",
+        "priority": "P2",
+        "complaint": "Account balance not updated.",
+        "resolution": "Balance refreshed after server synchronization.",
+        "similarity": 0.144
+      },
+      {
+        "id": 1,
+        "category": "UPI",
+        "priority": "P1",
+        "complaint": "Money deducted but receiver did not receive payment.",
+        "resolution": "Transaction failed. Refund initiated within 24 hours.",
+        "similarity": 0.101
+      }
+    ],
+    "acknowledgement": "\nDear Anjali,\n\nWe have successfully received your complaint.\n\nOur support team has started reviewing the issue.\n\nYou will receive an update shortly.\n\nRegards,\nAEGIS Support\n"
   }
 }

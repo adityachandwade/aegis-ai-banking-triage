@@ -1,9 +1,6 @@
 from fastapi import APIRouter
 
-from app.schemas import (
-    ComplaintRequest,
-    HealthResponse
-)
+from app.schemas import ComplaintRequest, HealthResponse, TriageResponse
 
 from app.agent.orchestrator import process_complaint
 
@@ -18,11 +15,12 @@ def health():
     }
 
 
-@router.post("/triage")
+@router.post("/triage", response_model=TriageResponse)
 def triage(request: ComplaintRequest):
 
     return process_complaint(
         complaint=request.complaint,
         transaction_id=request.transaction_id,
-        customer_name=request.customer_name
+        customer_name=request.customer_name,
+        metadata=request.metadata,
     )

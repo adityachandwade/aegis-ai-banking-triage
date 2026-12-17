@@ -3,9 +3,41 @@
     "customer_name": "Arjun",
     "complaint": "UPI payment failed but amount was deducted."
   },
-  "expected_output": {
-    "category": "UPI",
-    "priority": "P1",
-    "next_tool": "transaction_lookup"
+  "agent_output": {
+    "decision": {
+      "category": "UPI",
+      "priority": "P1",
+      "next_tool": "transaction_lookup",
+      "reasoning": "Customer reported UPI payment failed but amount was deducted from their account.",
+      "why": "The immediate next step is to investigate the specific transaction to confirm its status and trace the deducted amount."
+    },
+    "tool_output": null,
+    "similar_cases": [
+      {
+        "id": 1,
+        "category": "UPI",
+        "priority": "P1",
+        "complaint": "Money deducted but receiver did not receive payment.",
+        "resolution": "Transaction failed. Refund initiated within 24 hours.",
+        "similarity": 0.325
+      },
+      {
+        "id": 7,
+        "category": "UPI",
+        "priority": "P1",
+        "complaint": "UPI transaction stuck in processing.",
+        "resolution": "Transaction completed after bank reconciliation.",
+        "similarity": 0.144
+      },
+      {
+        "id": 4,
+        "category": "LOAN",
+        "priority": "P1",
+        "complaint": "Loan EMI deducted twice.",
+        "resolution": "Extra EMI refunded.",
+        "similarity": 0.13
+      }
+    ],
+    "acknowledgement": "\nDear Arjun,\n\nWe have successfully received your complaint.\n\nOur support team has started reviewing the issue.\n\nYou will receive an update shortly.\n\nRegards,\nAEGIS Support\n"
   }
 }

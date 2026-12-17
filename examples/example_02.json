@@ -3,9 +3,41 @@
     "customer_name": "Rahul",
     "complaint": "Credit card charged twice for one purchase."
   },
-  "expected_output": {
-    "category": "CARD",
-    "priority": "P1",
-    "next_tool": "similar_complaint_search"
+  "agent_output": {
+    "decision": {
+      "category": "CARD",
+      "priority": "P1",
+      "next_tool": "transaction_lookup",
+      "reasoning": "Credit card charged twice for one purchase.",
+      "why": "Customer reports a duplicate charge on their credit card, necessitating a lookup of recent transactions to verify the claim."
+    },
+    "tool_output": null,
+    "similar_cases": [
+      {
+        "id": 9,
+        "category": "CARD",
+        "priority": "P1",
+        "complaint": "Credit card charged twice for one purchase.",
+        "resolution": "Duplicate transaction reversed.",
+        "similarity": 1.0
+      },
+      {
+        "id": 4,
+        "category": "LOAN",
+        "priority": "P1",
+        "complaint": "Loan EMI deducted twice.",
+        "resolution": "Extra EMI refunded.",
+        "similarity": 0.145
+      },
+      {
+        "id": 2,
+        "category": "CARD",
+        "priority": "P2",
+        "complaint": "Debit card declined at ATM.",
+        "resolution": "Card reactivated after verification.",
+        "similarity": 0.123
+      }
+    ],
+    "acknowledgement": "\nDear Rahul,\n\nWe have successfully received your complaint.\n\nOur support team has started reviewing the issue.\n\nYou will receive an update shortly.\n\nRegards,\nAEGIS Support\n"
   }
 }

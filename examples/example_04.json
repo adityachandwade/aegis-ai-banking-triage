@@ -3,9 +3,41 @@
     "customer_name": "Rohan",
     "complaint": "Unable to login to my account."
   },
-  "expected_output": {
-    "category": "ACCOUNT",
-    "priority": "P2",
-    "next_tool": "generate_acknowledgement"
+  "agent_output": {
+    "decision": {
+      "category": "NET BANKING",
+      "priority": "P1",
+      "next_tool": "similar_complaint_search",
+      "reasoning": "Customer is unable to log in to their online banking account.",
+      "why": "Login issues prevent customers from accessing their funds and banking services, making it a high priority. Checking for similar complaints can help determine if it's a widespread issue or a known problem with a common resolution."
+    },
+    "tool_output": null,
+    "similar_cases": [
+      {
+        "id": 3,
+        "category": "ACCOUNT",
+        "priority": "P2",
+        "complaint": "Unable to login to mobile banking.",
+        "resolution": "Password reset link shared.",
+        "similarity": 0.673
+      },
+      {
+        "id": 10,
+        "category": "NET BANKING",
+        "priority": "P2",
+        "complaint": "Unable to transfer funds using net banking.",
+        "resolution": "Service restored after maintenance.",
+        "similarity": 0.305
+      },
+      {
+        "id": 8,
+        "category": "ACCOUNT",
+        "priority": "P2",
+        "complaint": "Account balance not updated.",
+        "resolution": "Balance refreshed after server synchronization.",
+        "similarity": 0.171
+      }
+    ],
+    "acknowledgement": "\nDear Rohan,\n\nWe have successfully received your complaint.\n\nOur support team has started reviewing the issue.\n\nYou will receive an update shortly.\n\nRegards,\nAEGIS Support\n"
   }
 }

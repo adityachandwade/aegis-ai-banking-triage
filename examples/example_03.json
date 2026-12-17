@@ -3,9 +3,41 @@
     "customer_name": "Priya",
     "complaint": "Loan EMI deducted twice."
   },
-  "expected_output": {
-    "category": "LOAN",
-    "priority": "P1",
-    "next_tool": "similar_complaint_search"
+  "agent_output": {
+    "decision": {
+      "category": "LOAN",
+      "priority": "P1",
+      "next_tool": "transaction_lookup",
+      "reasoning": "The customer's loan EMI was reportedly deducted twice, requiring verification of transaction history.",
+      "why": "To confirm the alleged double deduction of the loan EMI and retrieve transaction details for further investigation."
+    },
+    "tool_output": null,
+    "similar_cases": [
+      {
+        "id": 4,
+        "category": "LOAN",
+        "priority": "P1",
+        "complaint": "Loan EMI deducted twice.",
+        "resolution": "Extra EMI refunded.",
+        "similarity": 1.0
+      },
+      {
+        "id": 9,
+        "category": "CARD",
+        "priority": "P1",
+        "complaint": "Credit card charged twice for one purchase.",
+        "resolution": "Duplicate transaction reversed.",
+        "similarity": 0.143
+      },
+      {
+        "id": 1,
+        "category": "UPI",
+        "priority": "P1",
+        "complaint": "Money deducted but receiver did not receive payment.",
+        "resolution": "Transaction failed. Refund initiated within 24 hours.",
+        "similarity": 0.13
+      }
+    ],
+    "acknowledgement": "\nDear Priya,\n\nWe have successfully received your complaint.\n\nOur support team has started reviewing the issue.\n\nYou will receive an update shortly.\n\nRegards,\nAEGIS Support\n"
   }
 }

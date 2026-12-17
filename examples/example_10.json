@@ -3,9 +3,41 @@
     "customer_name": "Vikas",
     "complaint": "I have not received cashback promised for my transaction."
   },
-  "expected_output": {
-    "category": "REWARDS",
-    "priority": "P3",
-    "next_tool": "generate_acknowledgement"
+  "agent_output": {
+    "decision": {
+      "category": "ACCOUNT",
+      "priority": "P2",
+      "next_tool": "transaction_lookup",
+      "reasoning": "Customer reported not receiving promised cashback for a specific transaction.",
+      "why": "The transaction details need to be looked up to verify eligibility for the promised cashback."
+    },
+    "tool_output": null,
+    "similar_cases": [
+      {
+        "id": 6,
+        "category": "FRAUD",
+        "priority": "P0",
+        "complaint": "Unauthorized transaction detected.",
+        "resolution": "Account frozen immediately and fraud investigation initiated.",
+        "similarity": 0.136
+      },
+      {
+        "id": 8,
+        "category": "ACCOUNT",
+        "priority": "P2",
+        "complaint": "Account balance not updated.",
+        "resolution": "Balance refreshed after server synchronization.",
+        "similarity": 0.116
+      },
+      {
+        "id": 7,
+        "category": "UPI",
+        "priority": "P1",
+        "complaint": "UPI transaction stuck in processing.",
+        "resolution": "Transaction completed after bank reconciliation.",
+        "similarity": 0.102
+      }
+    ],
+    "acknowledgement": "\nDear Vikas,\n\nWe have successfully received your complaint.\n\nOur support team has started reviewing the issue.\n\nYou will receive an update shortly.\n\nRegards,\nAEGIS Support\n"
   }
 }
