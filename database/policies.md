@@ -12,3 +12,6 @@ Confirm both debits in the loan account. Refund the extra debit within 5 working
 
 ## KYC pending
 Check submitted documents. Tell the customer which document is missing or rejected.
+
+## Lost or stolen card or phone
+Block the card immediately and disable UPI and mobile banking for the lost phone. Check recent transactions with the customer, raise a fraud case for any they do not recognise, and arrange a replacement card. Never ask for an OTP or PIN.
