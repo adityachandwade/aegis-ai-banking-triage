@@ -1,7 +1,11 @@
 from typing import Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, Field
+import re
 
+from pydantic import BaseModel, Field, field_validator
+
+TXN_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]{3,20}$")
+NAME_PATTERN = re.compile(r"^[^<>{}\[\]\\|`$]{1,80}$")
 
 Category = Literal["UPI", "CARD", "ACCOUNT", "LOAN", "FRAUD", "KYC"]
 Priority = Literal["P0", "P1", "P2"]
@@ -33,10 +37,43 @@ class TriageDecision(BaseModel):
 
 
 class ComplaintRequest(BaseModel):
-    complaint: str = Field(min_length=1)
-    transaction_id: Optional[str] = None
-    customer_name: str = "Customer"
+    complaint: str = Field(min_length=1, max_length=2000)
+    transaction_id: Optional[str] = Field(default=None, max_length=20)
+    customer_name: str = Field(default="Customer", max_length=80)
     metadata: Dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("complaint")
+    @classmethod
+    def complaint_not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("complaint must not be blank")
+        return value
+
+    @field_validator("transaction_id")
+    @classmethod
+    def clean_transaction_id(cls, value: Optional[str]) -> Optional[str]:
+        if value is None or not value.strip():
+            return None
+        value = value.strip().upper()
+        if not TXN_ID_PATTERN.match(value):
+            raise ValueError("transaction_id must be 3-20 letters, digits or hyphens")
+        return value
+
+    @field_validator("customer_name")
+    @classmethod
+    def clean_customer_name(cls, value: str) -> str:
+        value = value.strip() or "Customer"
+        if not NAME_PATTERN.match(value):
+            raise ValueError("customer_name contains invalid characters")
+        return value
+
+    @field_validator("metadata")
+    @classmethod
+    def small_metadata(cls, value: Dict[str, Any]) -> Dict[str, Any]:
+        if len(value) > 10:
+            raise ValueError("metadata may have at most 10 keys")
+        return value
 
 
 class TriageResponse(BaseModel):

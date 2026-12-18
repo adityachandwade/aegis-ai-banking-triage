@@ -155,7 +155,13 @@ def process_complaint(
                 parts=[types.Part.from_function_response(name=call.name, response=tool_output)],
             ),
         ])
-        response = client.models.generate_content(model=MODEL_NAME, contents=contents, config=config)
+                # The one allowed call is used up, so block further tool calls.
+        final_config = config.model_copy(update={
+            "tool_config": types.ToolConfig(
+                function_calling_config=types.FunctionCallingConfig(mode="NONE")
+            )
+        })
+        response = client.models.generate_content(model=MODEL_NAME, contents=contents, config=final_config)
 
     if response.function_calls:
         raise ClassificationError("Agent attempted an additional tool call after the allowed call.")

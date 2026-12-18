@@ -3,14 +3,18 @@
 
 
 import logging
-from fastapi import APIRouter, HTTPException
+
 
 from app.schemas import ComplaintRequest, HealthResponse, TriageResponse
 
 from app.agent.orchestrator import process_complaint
 
+from fastapi import APIRouter, Depends, HTTPException   # add Depends
+from app.security import require_api_key                 # new import
+
 router = APIRouter()
 
+@router.post("/triage", response_model=TriageResponse, dependencies=[Depends(require_api_key)])
 
 @router.get("/health", response_model=HealthResponse)
 def health():

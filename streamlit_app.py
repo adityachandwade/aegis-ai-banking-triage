@@ -7,6 +7,7 @@ Run with:
 """
 import os
 import json
+from html import escape
 from datetime import datetime
 
 import pandas as pd
@@ -61,6 +62,27 @@ TOOL_ICONS = {
 }
 
 DEFAULT_API_URL = os.getenv("AEGIS_API_URL", "http://127.0.0.1:8000")
+API_KEY = os.getenv("AEGIS_API_KEY")
+SHOW_SETTINGS = os.getenv("AEGIS_SHOW_SETTINGS") == "1"  # lets users change the backend URL
+
+SAMPLES = {
+    "💸 UPI failure": ("Money was deducted via UPI but the receiver did not get the payment.", "TXN1002"),
+    "🚨 Card fraud": ("My credit card details were leaked and I see transactions I did not make.", ""),
+    "🏠 Loan query": ("My home loan EMI was debited twice this month. Please refund one.", ""),
+}
+
+
+def load_sample(text, txn):
+    st.session_state.complaint_text = text
+    st.session_state.txn_id = txn
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def backend_online(url: str) -> bool:
+    try:
+        return requests.get(f"{url}/health", timeout=3).status_code == 200
+    except requests.RequestException:
+        return False
 
 # =========================================================
 # CUSTOM CSS
@@ -480,7 +502,7 @@ def reasoning_trace_timeline(trace: list):
     html_parts = ['<div class="trace-wrap">']
     for i, step in enumerate(trace, start=1):
         html_parts.append(
-            f'<div class="trace-step"><span class="trace-index">{i}</span>{step}</div>'
+            f'<div class="trace-step"><span class="trace-index">{i}</span>{escape(str(step))}</div>'
         )
     html_parts.append("</div>")
     st.markdown("".join(html_parts), unsafe_allow_html=True)
@@ -588,11 +610,16 @@ with st.sidebar:
     st.divider()
 
     st.markdown("### ⚙️ Settings")
-    st.session_state.api_url = st.text_input(
-        "Backend API URL",
-        value=st.session_state.api_url,
-        help="FastAPI base URL, e.g. http://127.0.0.1:8000",
-    )
+    if SHOW_SETTINGS:
+        st.session_state.api_url = st.text_input(
+            "Backend API URL",
+            value=st.session_state.api_url,
+            help="FastAPI base URL, e.g. http://127.0.0.1:8000",
+        )
+    if backend_online(st.session_state.api_url):
+        st.caption("🟢 Backend online")
+    else:
+        st.caption("🔴 Backend unreachable")
 
     st.divider()
 
@@ -607,7 +634,7 @@ with st.sidebar:
     if total > 0:
         pie = history_priority_chart()
         if pie:
-            st.plotly_chart(pie, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(pie, width="stretch", config={"displayModeBar": False})
 
     st.divider()
 
@@ -625,14 +652,15 @@ with st.sidebar:
                 f"""
                 <div class="history-item">
                     {dot} <b>{pr}</b> · {cat_icon} {cat} · {entry['timestamp']}<br>
-                    {snippet}
+                    {escape(snippet)}
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
 
-        if st.button("🗑️ Clear History", use_container_width=True):
+        if st.button("🗑️ Clear History", width="stretch"):
             st.session_state.history = []
+            st.session_state.last_result = None
             st.session_state.last_priority_toasted = None
             st.rerun()
 
@@ -667,13 +695,19 @@ with left:
         "📝 Customer Complaint",
         placeholder="Example:\nMoney deducted but receiver didn't receive payment.",
         height=180,
+        max_chars=2000,
+        key="complaint_text",
     )
+    st.caption("Try an example:")
+    sample_cols = st.columns(len(SAMPLES))
+    for col, (label, (text, txn)) in zip(sample_cols, SAMPLES.items()):
+        col.button(label, on_click=load_sample, args=(text, txn), width="stretch")
 
 with right:
-    customer_name = st.text_input("👤 Customer Name", value="Customer")
-    transaction_id = st.text_input("💳 Transaction ID", placeholder="TXN1002")
+    customer_name = st.text_input("👤 Customer Name", value="Customer", max_chars=80)
+    transaction_id = st.text_input("💳 Transaction ID", placeholder="TXN1002", max_chars=20, key="txn_id")
     st.write("")
-    analyze_clicked = st.button("🚀 Analyze Complaint", use_container_width=True, type="primary")
+    analyze_clicked = st.button("🚀 Analyze Complaint", width="stretch", type="primary")
 
 st.divider()
 
@@ -697,8 +731,22 @@ if analyze_clicked:
             response = requests.post(
                 f"{st.session_state.api_url}/triage",
                 json=payload,
+                headers={"X-API-Key": API_KEY} if API_KEY else {},
                 timeout=180,
             )
+
+        if response.status_code in (401, 403):
+            st.error("The backend rejected the API key. Check that AEGIS_API_KEY matches on both services.")
+            st.stop()
+        if response.status_code == 413:
+            st.error("The request was too large. Please shorten the complaint.")
+            st.stop()
+        if response.status_code == 422:
+            st.error(
+                "Please check your input: the complaint can be up to 2000 characters, the transaction ID "
+                "should look like TXN1002 (letters, digits, hyphens), and the name can't contain symbols like < > { }."
+            )
+            st.stop()
 
         if response.status_code != 200:
             st.error(f"Backend returned an error ({response.status_code}):\n\n{response.text}")
@@ -723,13 +771,7 @@ if analyze_clicked:
             }
         )
 
-        priority = data["decision"].get("priority")
-        if priority == "P0":
-            st.toast("🚨 Critical complaint detected — immediate attention required!", icon="🚨")
-        elif priority == "P1":
-            st.toast("⚠️ High priority complaint logged.", icon="⚠️")
-        else:
-            st.toast("✅ Complaint triaged successfully.", icon="✅")
+        st.session_state.pending_toast = data["decision"].get("priority")
 
     except requests.exceptions.ConnectionError:
         st.error(
@@ -750,6 +792,16 @@ if analyze_clicked:
     except Exception as e:
         st.exception(e)
         st.stop()
+
+    st.rerun()  # redraw so the sidebar includes this result
+
+toast_priority = st.session_state.pop("pending_toast", None)
+if toast_priority == "P0":
+    st.toast("Critical complaint detected, immediate attention required!", icon="🚨")
+elif toast_priority == "P1":
+    st.toast("High priority complaint logged.", icon="⚠️")
+elif toast_priority:
+    st.toast("Complaint triaged successfully.", icon="✅")
 
 # =========================================================
 # RESULTS DISPLAY
@@ -774,7 +826,11 @@ if st.session_state.last_result:
     # OVERVIEW TAB
     # -----------------------------------------------------
     with tab_overview:
+        if priority == "P0":
+            st.error("🚨 Critical: escalate to the fraud/security team immediately.")
         show_summary(category, priority, next_tool)
+        confidence = max(0.0, min(1.0, float(decision.get("confidence") or 0)))
+        st.progress(confidence, text=f"Model confidence: {confidence:.0%}")
         show_resolution(data)
         show_review(data)
 
@@ -787,6 +843,13 @@ if st.session_state.last_result:
         acknowledgement = (data.get("tool_output") or {}).get("acknowledgement")
         st.code(acknowledgement or "No acknowledgement was needed for this ticket.", language="text")
 
+        st.download_button(
+            "⬇️ Download report (JSON)",
+            data=json.dumps(data, indent=2),
+            file_name="aegis_report.json",
+            mime="application/json",
+        )
+
     # -----------------------------------------------------
     # REASONING TAB
     # -----------------------------------------------------
@@ -795,13 +858,13 @@ if st.session_state.last_result:
         with r1:
             st.markdown('<div class="section-title">🧠 AI Reasoning</div>', unsafe_allow_html=True)
             st.markdown(
-                f'<div class="reason-box">{decision.get("reasoning", "No reasoning provided.")}</div>',
+                f'<div class="reason-box">{escape(decision.get("reasoning", "No reasoning provided."))}</div>',
                 unsafe_allow_html=True,
             )
         with r2:
             st.markdown('<div class="section-title">✅ Why This Decision?</div>', unsafe_allow_html=True)
             st.markdown(
-                f'<div class="success-box">{decision.get("why", "No explanation provided.")}</div>',
+                f'<div class="success-box">{escape(decision.get("why", "No explanation provided."))}</div>',
                 unsafe_allow_html=True,
             )
 
@@ -821,7 +884,7 @@ if st.session_state.last_result:
                 metric_card("Mode", txn.get("payment_mode", "—"), c, icon="🔁")
 
                 st.write("")
-                st.dataframe(pd.DataFrame([txn]), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame([txn]), width="stretch", hide_index=True)
             else:
                 st.warning("Transaction not found for the provided ID.")
 
@@ -834,14 +897,14 @@ if st.session_state.last_result:
 
             sim_left, sim_right = st.columns([2, 1])
             with sim_left:
-                st.dataframe(df_sim, use_container_width=True, hide_index=True)
+                st.dataframe(df_sim, width="stretch", hide_index=True)
 
             with sim_right:
                 if "similarity_score" in df_sim.columns:
                     avg_score = float(df_sim["similarity_score"].mean())
                     st.plotly_chart(
                         build_gauge(avg_score, "Avg. Similarity Score"),
-                        use_container_width=True,
+                        width="stretch",
                         config={"displayModeBar": False},
                     )
 
@@ -856,7 +919,7 @@ if st.session_state.last_result:
                     labels={"similarity_score": "Similarity Score", "category": "Category"},
                 )
                 bar_fig.update_layout(height=280, margin=dict(l=10, r=10, t=20, b=10))
-                st.plotly_chart(bar_fig, use_container_width=True)
+                st.plotly_chart(bar_fig, width="stretch")
         else:
             st.info("No similar complaints found in the historical dataset.")
 
@@ -887,18 +950,18 @@ if st.session_state.last_result:
                 st.caption("Priority Distribution")
                 pie = history_priority_chart()
                 if pie:
-                    st.plotly_chart(pie, use_container_width=True)
+                    st.plotly_chart(pie, width="stretch")
 
             with chart_right:
                 st.caption("Category Distribution")
                 bar = history_category_chart()
                 if bar:
-                    st.plotly_chart(bar, use_container_width=True)
+                    st.plotly_chart(bar, width="stretch")
 
             st.caption("Priority Over Time (this session)")
             timeline = history_timeline_chart()
             if timeline:
-                st.plotly_chart(timeline, use_container_width=True)
+                st.plotly_chart(timeline, width="stretch")
         else:
             st.info("Analyze at least two complaints in this session to unlock analytics.")
 
@@ -911,6 +974,3 @@ else:
 # =========================================================
 # FOOTER
 # =========================================================
-
-
-

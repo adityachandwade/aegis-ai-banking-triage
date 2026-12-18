@@ -2,6 +2,8 @@ from .utils import load_transactions
 
 
 def transaction_lookup(transaction_id: str):
+    
+    transaction_id = transaction_id.strip().upper()
 
     transactions = load_transactions()
 

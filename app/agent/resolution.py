@@ -19,4 +19,4 @@ Complaint:
     response = client.models.generate_content(
         model="gemini-3.5-flash-lite", contents=prompt
     )
-    return {"answer": response.text, "sources": policies}
+    return {"answer": response.text or "NEEDS HUMAN REVIEW", "sources": policies}
