@@ -24,3 +24,4 @@ reviews.jsonl
 venv/
 __pycache__/
 reviews.jsonl
+.venv/
