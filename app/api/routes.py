@@ -1,30 +1,20 @@
-
-
-
-
 import logging
 
-
-from app.schemas import ComplaintRequest, HealthResponse, TriageResponse
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.agent.orchestrator import process_complaint
-
-from fastapi import APIRouter, Depends, HTTPException   # add Depends
-from app.security import require_api_key                 # new import
+from app.schemas import ComplaintRequest, HealthResponse, TriageResponse
+from app.security import require_api_key
 
 router = APIRouter()
 
-@router.post("/triage", response_model=TriageResponse, dependencies=[Depends(require_api_key)])
 
 @router.get("/health", response_model=HealthResponse)
 def health():
-
-    return {
-        "status": "AEGIS API Running"
-    }
+    return {"status": "AEGIS API Running"}
 
 
-@router.post("/triage", response_model=TriageResponse)
+@router.post("/triage", response_model=TriageResponse, dependencies=[Depends(require_api_key)])
 def triage(request: ComplaintRequest):
     try:
         return process_complaint(
